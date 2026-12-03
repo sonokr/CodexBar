@@ -98,10 +98,26 @@ source "$ROOT/Scripts/package_product_paths.sh"
 source "$ROOT/Scripts/sparkle_signing_paths.sh"
 
 # SwiftBuild can record the deployment target as the SDK, enabling legacy native UI.
-CODEXBAR_MACOS_SDK_PATH=$(xcrun --sdk macosx --show-sdk-path)
-SDK_VERSION=$(xcrun --sdk macosx --show-sdk-version)
+CODEXBAR_MACOS_SDK_PATH=${CODEXBAR_MACOS_SDK_PATH:-$(xcrun --sdk macosx --show-sdk-path)}
+SDK_VERSION=$(xcrun --sdk "$CODEXBAR_MACOS_SDK_PATH" --show-sdk-version)
 BUILD_ARGS=(--sdk "$CODEXBAR_MACOS_SDK_PATH"
   -Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker "$SDK_VERSION")
+if [[ "${CODEXBAR_CLT_COMPAT:-0}" == "1" ]]; then
+  BUILD_ARGS+=(--build-system native -j "${CODEXBAR_CLT_JOBS:-4}" -Xswiftc -DCODEXBAR_CLT_COMPAT)
+fi
+
+build_swiftpm_arch() {
+  local arch="$1"
+  if [[ "${CODEXBAR_CLT_COMPAT:-0}" == "1" ]]; then
+    # The menu-bar app and its helpers need no Xcode-built WidgetKit extension.
+    local product
+    for product in CodexBar CodexBarCLI CodexBarClaudeWatchdog; do
+      swift build "${BUILD_ARGS[@]}" -c "$CONF" --arch "$arch" --product "$product"
+    done
+  else
+    swift build "${BUILD_ARGS[@]}" -c "$CONF" --arch "$arch"
+  fi
+}
 
 # Clean build only when explicitly requested (slower).
 if [[ "${CODEXBAR_FORCE_CLEAN:-0}" == "1" ]]; then
@@ -194,7 +210,7 @@ PY
 
 KEYBOARD_SHORTCUTS_UTIL="$ROOT/.build/checkouts/KeyboardShortcuts/Sources/KeyboardShortcuts/Utilities.swift"
 if [[ ! -f "$KEYBOARD_SHORTCUTS_UTIL" ]]; then
-  swift build "${BUILD_ARGS[@]}" -c "$CONF" --arch "${ARCH_LIST[0]}"
+  build_swiftpm_arch "${ARCH_LIST[0]}"
 fi
 patch_keyboard_shortcuts
 
@@ -257,7 +273,7 @@ stage_build_products() {
 }
 
 for ARCH in "${ARCH_LIST[@]}"; do
-  swift build "${BUILD_ARGS[@]}" -c "$CONF" --arch "$ARCH"
+  build_swiftpm_arch "$ARCH"
   stage_build_products "$ARCH"
 done
 
@@ -570,8 +586,12 @@ strip_release_binary "$APP/Contents/Helpers/CodexBarCLI"
 # Watchdog helper: ensures `claude` probes die when CodexBar crashes/gets killed.
 install_binary "CodexBarClaudeWatchdog" "$APP/Contents/Helpers/CodexBarClaudeWatchdog"
 strip_release_binary "$APP/Contents/Helpers/CodexBarClaudeWatchdog"
-install_widget_extension
-strip_release_binary "$APP/Contents/PlugIns/CodexBarWidget.appex/Contents/MacOS/CodexBarWidget"
+if [[ "${CODEXBAR_CLT_COMPAT:-0}" == "1" ]]; then
+  echo "CLT compatibility build: desktop WidgetKit extension omitted (requires Xcode)."
+else
+  install_widget_extension
+  strip_release_binary "$APP/Contents/PlugIns/CodexBarWidget.appex/Contents/MacOS/CodexBarWidget"
+fi
 
 swiftpm_bin_path "${ARCH_LIST[0]}" PREFERRED_BUILD_DIR
 

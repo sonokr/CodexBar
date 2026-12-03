@@ -26,7 +26,9 @@ struct SettingsMenuPicker<Value: Hashable, Label: View, OptionLabel: View>: View
 
     var body: some View {
         // Official Xcode 27 builds pair Swift 6.4 with SDK 27; older Xcode builds retain the workaround.
-        #if compiler(>=6.4)
+        // CODEXBAR_CLT_COMPAT is set by Command Line Tools-only compatibility builds, which can ship a newer
+        // compiler against an older SDK, so it forces the SDK 26 workaround regardless of compiler version.
+        #if compiler(>=6.4) && !CODEXBAR_CLT_COMPAT
         Picker(selection: self.$selection) {
             ForEach(self.displayedOptions, id: \.self) { option in
                 self.optionLabel(option)

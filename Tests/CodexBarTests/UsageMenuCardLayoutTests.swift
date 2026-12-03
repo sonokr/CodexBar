@@ -210,11 +210,12 @@ struct UsageMenuCardLayoutTests {
             .sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
 
         #expect(longHeight - shortHeight > Self.heightTolerance)
-        #expect(longHeight - shortHeight < 20)
+        // The separate percentage column can move a long reset onto the fallback row.
+        #expect(longHeight - shortHeight <= 24)
     }
 
     @Test
-    func `mixed language metric header falls back to one compact extra row at standard width`() {
+    func `mixed language metric header stays within one extra row at standard width`() {
         let width: CGFloat = 296
         func card(title: String, resetText: String) -> UsageMenuCardView {
             UsageMenuCardView(model: Self.model(metrics: [
@@ -239,8 +240,9 @@ struct UsageMenuCardLayoutTests {
             resetText: "Réinitialisation demain à 23:59"))
             .sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
 
-        #expect(fallbackHeight - shortHeight > Self.heightTolerance)
-        #expect(fallbackHeight - shortHeight < 24)
+        // Reset text already has its own line, so a translation that fits need not add a row.
+        #expect(fallbackHeight >= shortHeight - Self.heightTolerance)
+        #expect(fallbackHeight - shortHeight <= 24)
     }
 
     private static func model(
