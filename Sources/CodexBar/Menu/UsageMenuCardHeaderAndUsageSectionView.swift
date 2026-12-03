@@ -56,36 +56,63 @@ struct MetricRowHeader: View {
                         resetText: resolvedResetText))
             }
         } else {
-            self.titleLabel(self.title, percentText: self.percentText)
+            self.layoutPreservingHeader(
+                layout: self.horizontalHeader(
+                    title: self.layoutTitle,
+                    percentText: self.layoutPercentText,
+                    resetText: nil),
+                content: self.horizontalHeader(
+                    title: self.title,
+                    percentText: self.percentText,
+                    resetText: nil))
         }
     }
 
-    private func horizontalHeader(title: String, percentText: String?, resetText: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            self.titleLabel(title, percentText: percentText)
-                .fixedSize(horizontal: true, vertical: false)
+    private func horizontalHeader(title: String, percentText: String?, resetText: String?) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                self.titleLabel(title)
+                    .fixedSize(horizontal: resetText != nil, vertical: false)
+                if let resetText {
+                    self.resetLabel(resetText)
+                }
+            }
             Spacer(minLength: 8)
-            self.resetLabel(resetText)
+            self.percentLabel(percentText)
                 .fixedSize(horizontal: true, vertical: false)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func verticalHeader(title: String, percentText: String?, resetText: String) -> some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            self.titleLabel(title, percentText: percentText)
+        VStack(alignment: .leading, spacing: 4) {
+            self.titleLabel(title)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            self.resetLabel(resetText)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                self.resetLabel(resetText)
+                Spacer(minLength: 8)
+                self.percentLabel(percentText)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
         }
     }
 
-    private func titleLabel(_ title: String, percentText: String?) -> some View {
-        (Text(title) + Text(percentText.map { " " + $0 } ?? "").monospacedDigit())
+    private func titleLabel(_ title: String) -> some View {
+        Text(title)
             .font(.body)
             .fontWeight(.medium)
             .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private func percentLabel(_ percentText: String?) -> some View {
+        if let percentText {
+            Text(percentText)
+                .font(.system(size: 18, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(MenuHighlightStyle.primary(self.isHighlighted))
+                .lineLimit(1)
+        }
     }
 
     private func resetLabel(_ resetText: String) -> some View {
@@ -94,7 +121,7 @@ struct MetricRowHeader: View {
             .font(.footnote)
             .foregroundStyle(MenuHighlightStyle.secondary(self.isHighlighted))
             .lineLimit(2)
-            .multilineTextAlignment(.trailing)
+            .multilineTextAlignment(.leading)
     }
 
     private func layoutPreservingHeader(

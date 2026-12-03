@@ -19,7 +19,7 @@ struct MetricRow: View {
     var body: some View {
         let presentation = self.metric.linePresentation(title: self.title)
         let layoutPresentation = self.layoutMetric.linePresentation(title: self.title)
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             if let statusText = self.metric.statusText {
                 Text(self.title)
                     .font(.body)

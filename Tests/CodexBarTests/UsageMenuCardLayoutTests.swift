@@ -56,10 +56,10 @@ struct UsageMenuCardLayoutTests {
             width: width))
             .sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
 
-        #expect(UsageMenuCardLayout.postHeaderDividerContentSpacing == 16)
-        #expect(UsageMenuCardLayout.headerOnlyVerticalPadding == 6)
-        #expect(UsageMenuCardLayout.sectionTopPadding == 6)
-        #expect(UsageMenuCardLayout.sectionBottomPadding == 6)
+        #expect(UsageMenuCardLayout.postHeaderDividerContentSpacing == 20)
+        #expect(UsageMenuCardLayout.headerOnlyVerticalPadding == 8)
+        #expect(UsageMenuCardLayout.sectionTopPadding == 8)
+        #expect(UsageMenuCardLayout.sectionBottomPadding == 8)
 
         #expect(abs(fullCardSize.height - overviewStyleSize.height) < Self.heightTolerance)
     }

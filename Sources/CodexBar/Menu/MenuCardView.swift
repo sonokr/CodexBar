@@ -425,6 +425,12 @@ private struct UsageMenuCardHeaderView: View {
                     .fontWeight(self.model.planEmphasis.isEmphasized ? .semibold : nil)
                     .foregroundStyle(self.model.planEmphasis.color(highlighted: self.isHighlighted))
                     .lineLimit(1)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background {
+                        Capsule()
+                            .fill(MenuHighlightStyle.secondary(self.isHighlighted).opacity(0.08))
+                    }
                     .layoutPriority(2)
                 }
             }
@@ -659,7 +665,7 @@ private struct UsageMenuCardUsageContentView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             if let split = self.doubaoSplitMetrics {
                 if !split.coding.isEmpty {
                     self.groupHeader("Coding Plan")
